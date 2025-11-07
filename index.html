@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Appointment Booking</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+    margin: 0;
+    padding: 0;
+    color: #333;
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: white;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 2.2rem;
+  }
+  header p {
+    margin-top: 0.5rem;
+    opacity: 0.9;
+  }
+  .container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  @media(max-width: 900px){
+    .container { grid-template-columns: 1fr; }
+  }
+  .doctors, .sidebar {
+    background: white;
+    border-radius: 15px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  }
+  .doctors h2, .sidebar h2 {
+    color: #4e54c8;
+  }
+  .doctor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(120deg, #89f7fe, #66a6ff);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: transform 0.2s ease;
+  }
+  .doctor:hover {
+    transform: scale(1.03);
+  }
+  .doctor-info {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .doctor-info img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid white;
+    object-fit: cover;
+  }
+  .doctor h3 {
+    margin: 0;
+    color: white;
+  }
+  .specialty {
+    color: rgba(255,255,255,0.9);
+    font-size: 0.9rem;
+  }
+  .btn {
+    border: none;
+    background: white;
+    color: #4e54c8;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover {
+    background: #4e54c8;
+    color: white;
+  }
+  .sidebar {
+    background: linear-gradient(160deg, #fbc2eb, #a6c1ee);
+    color: #333;
+  }
+  .appointment {
+    background: white;
+    padding: 0.7rem;
+    border-radius: 10px;
+    margin-bottom: 0.7rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .appointment strong {
+    color: #4e54c8;
+  }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 420px;
+    animation: pop 0.3s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  label { display: block; margin-top: 0.5rem; color: #4e54c8; }
+  input, select {
+    width: 100%;
+    padding: 0.6rem;
+    margin-top: 0.3rem;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .actions {
+    text-align: right;
+    margin-top: 1rem;
+  }
+  .actions button {
+    margin-left: 0.5rem;
+  }
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    color: white;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌈 Doctor Appointment Booking</h1>
+  <p>Find the right doctor, choose your time, and book easily!</p>
+</header>
+
+<div class="container">
+  <div class="doctors" id="doctorList">
+    <h2>Available Doctors</h2>
+  </div>
+
+  <aside class="sidebar">
+    <h2>🩷 My Appointments</h2>
+    <div id="appointments"></div>
+  </aside>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="bookingModal">
+  <div class="modal-content">
+    <h3 style="color:#4e54c8;">Book Appointment</h3>
+    <label>Doctor</label>
+    <div id="doctorName" style="margin-bottom:0.5rem;"></div>
+    <label>Date</label>
+    <input type="date" id="date">
+    <label>Time Slot</label>
+    <select id="timeSlot">
+      <option value="">Select Time</option>
+      <option>09:00 - 09:30</option>
+      <option>10:00 - 10:30</option>
+      <option>11:00 - 11:30</option>
+      <option>13:00 - 13:30</option>
+      <option>14:00 - 14:30</option>
+      <option>15:00 - 15:30</option>
+    </select>
+    <label>Your Name</label>
+    <input type="text" id="patientName" placeholder="Full Name">
+    <label>Your Email</label>
+    <input type="email" id="patientEmail" placeholder="you@example.com">
+    <div class="actions">
+      <button class="btn" id="cancelBtn" style="background:#ccc;color:#333;">Cancel</button>
+      <button class="btn" id="confirmBtn">Confirm</button>
+    </div>
+    <p id="statusMsg" style="font-size:0.9rem;color:#666;margin-top:0.5rem;"></p>
+  </div>
+</div>
+
+<footer>💡 Appointments are saved locally for demo purposes only.</footer>
+
+<script>
+const doctors = [
+  {id:'d1', name:'Dr. Sarah Levin', specialty:'Cardiologist', img:'https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=100&h=100&fit=crop'},
+  {id:'d2', name:'Dr. Amir Cohen', specialty:'Dermatologist', img:'https://images.unsplash.com/photo-1594824476967-48c8b9642737?w=100&h=100&fit=crop'},
+  {id:'d3', name:'Dr. Liora Ben', specialty:'Pediatrician', img:'https://images.unsplash.com/photo-1550831107-1553da8c8464?w=100&h=100&fit=crop'},
+  {id:'d4', name:'Dr. Daniel Noy', specialty:'Dentist', img:'https://images.unsplash.com/photo-1588776814546-ec7f43b7e54e?w=100&h=100&fit=crop'}
+];
+
+const docList = document.getElementById('doctorList');
+const appointmentsEl = document.getElementById('appointments');
+const modal = document.getElementById('bookingModal');
+const doctorNameEl = document.getElementById('doctorName');
+const dateEl = document.getElementById('date');
+const timeSlotEl = document.getElementById('timeSlot');
+const patientNameEl = document.getElementById('patientName');
+const patientEmailEl = document.getElementById('patientEmail');
+const cancelBtn = document.getElementById('cancelBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+const statusMsg = document.getElementById('statusMsg');
+
+let selectedDoctor = null;
+let appointments = JSON.parse(localStorage.getItem('appointments_v2') || '[]');
+
+function renderDoctors() {
+  docList.innerHTML = '<h2>Available Doctors</h2>';
+  doctors.forEach(doc => {
+    const div = document.createElement('div');
+    div.className = 'doctor';
+    div.innerHTML = `
+      <div class="doctor-info">
+        <img src="${doc.img}" alt="">
+        <div>
+          <h3>${doc.name}</h3>
+          <div class="specialty">${doc.specialty}</div>
+        </div>
+      </div>
+      <button class="btn" onclick="openBooking('${doc.id}')">Book</button>
+    `;
+    docList.appendChild(div);
+  });
+}
+
+function renderAppointments() {
+  appointmentsEl.innerHTML = '';
+  if(appointments.length === 0){
+    appointmentsEl.innerHTML = '<p>No appointments yet.</p>';
+    return;
+  }
+  appointments.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'appointment';
+    div.innerHTML = `
+      <strong>${a.doctorName}</strong><br>
+      <small>${a.date} | ${a.timeSlot}</small><br>
+      <small>${a.name} (${a.email})</small>
+    `;
+    appointmentsEl.appendChild(div);
+  });
+}
+
+function openBooking(id){
+  selectedDoctor = doctors.find(d => d.id === id);
+  doctorNameEl.textContent = selectedDoctor.name + " - " + selectedDoctor.specialty;
+  dateEl.value = '';
+  timeSlotEl.value = '';
+  patientNameEl.value = '';
+  patientEmailEl.value = '';
+  statusMsg.textContent = '';
+  modal.classList.add('open');
+}
+
+cancelBtn.onclick = () => modal.classList.remove('open');
+
+confirmBtn.onclick = () => {
+  const date = dateEl.value;
+  const time = timeSlotEl.value;
+  const name = patientNameEl.value.trim();
+  const email = patientEmailEl.value.trim();
+  if(!date || !time || !name || !email){
+    statusMsg.textContent = '⚠️ Please fill all fields.';
+    return;
+  }
+  const appointment = {
+    id: Math.random().toString(36).slice(2,9),
+    doctorName: selectedDoctor.name,
+    date, timeSlot: time, name, email
+  };
+  appointments.unshift(appointment);
+  localStorage.setItem('appointments_v2', JSON.stringify(appointments));
+  statusMsg.textContent = '✅ Appointment confirmed!';
+  renderAppointments();
+  setTimeout(()=> modal.classList.remove('open'), 1000);
+}
+
+renderDoctors();
+renderAppointments();
+</script>
+</body>
+</html>
